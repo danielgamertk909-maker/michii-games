@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.danielgamertk909_maker.twa",
+        "sha256_cert_fingerprints": ["3D:1C:00:73:E3:96:D7:D9:B7:C2:FD:A5:AA:5E:3A:D5:E9:6C:3A:1B:23:61:93:C0:1A:34:91:4A:50:53:D2:F9"]
+      }
+    }]
