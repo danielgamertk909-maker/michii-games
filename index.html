@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="manifest" href="./manifest.json" />
   <title>EmojiMath Kids — 10 Minijuegos Educativos, Arco y Voz</title>
   <style>
     :root {
@@ -66,7 +68,6 @@
       font-size: 1.25rem;
     }
 
-    /* Onboarding animado de 2 pasos */
     .onboard-overlay {
       position: fixed;
       inset: 0;
@@ -79,10 +80,7 @@
       opacity: 1;
       transition: opacity 0.35s ease;
     }
-    .onboard-overlay.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .onboard-overlay.hidden { opacity: 0; pointer-events: none; }
     .onboard-card {
       width: 100%;
       max-width: 560px;
@@ -107,420 +105,124 @@
       0%, 100% { transform: translateY(0) rotate(-3deg); }
       50% { transform: translateY(-10px) rotate(3deg); }
     }
-    .step-dots {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 12px;
-    }
-    .dot {
-      width: 28px;
-      height: 8px;
-      border-radius: 999px;
-      background: #cbd5e1;
-      transition: all 0.25s ease;
-    }
+    .step-dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+    .dot { width: 28px; height: 8px; border-radius: 999px; background: #cbd5e1; transition: all 0.25s ease; }
     .dot.active { width: 46px; background: linear-gradient(90deg, var(--pri), var(--pri2)); }
     .onboard-title { margin: 8px 0 6px; font-size: 1.65rem; font-weight: 900; }
     .onboard-sub { margin: 0 0 20px; color: var(--mut); font-size: 1rem; }
-    .diff-picks {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 12px;
-    }
+    .diff-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
     .diff-btn {
-      padding: 18px 12px;
-      border-radius: 22px;
-      border: 3px solid #cbd5e1;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      font-size: 1.15rem;
+      padding: 18px 12px; border-radius: 22px; border: 3px solid #cbd5e1; background: #fff;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 1.15rem;
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .diff-btn:hover {
-      transform: translateY(-4px) scale(1.02);
-      border-color: var(--pri);
-      box-shadow: 0 12px 24px rgba(79,70,229,0.18);
-    }
+    .diff-btn:hover { transform: translateY(-4px) scale(1.02); border-color: var(--pri); box-shadow: 0 12px 24px rgba(79,70,229,0.18); }
     .diff-btn span.emo { font-size: 2rem; }
-    .voice-choices {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .voice-choice {
-      padding: 18px 14px;
-      border-radius: 22px;
-      border: 3px solid #cbd5e1;
-      background: #fff;
-      font-size: 1.2rem;
-    }
-    .voice-choice.selected {
-      border-color: var(--pri);
-      background: #eef2ff;
-      box-shadow: 0 0 0 3px rgba(79,70,229,0.18);
-    }
-    .voice-picker-row {
-      margin: 10px 0 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      text-align: left;
-    }
-    .onboard-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
+    .voice-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .voice-choice { padding: 18px 14px; border-radius: 22px; border: 3px solid #cbd5e1; background: #fff; font-size: 1.2rem; }
+    .voice-choice.selected { border-color: var(--pri); background: #eef2ff; box-shadow: 0 0 0 3px rgba(79,70,229,0.18); }
+    .voice-picker-row { margin: 10px 0 18px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+    .onboard-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-    /* Modal de Ajustes */
     .settings-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      display: none;
-      place-items: center;
-      padding: 18px;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(6px);
+      position: fixed; inset: 0; z-index: 80; display: none; place-items: center; padding: 18px;
+      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px);
     }
     .settings-overlay.open { display: grid; }
     .settings-card {
-      width: 100%;
-      max-width: 460px;
-      background: #fff;
-      border: 3px solid #cbd5e1;
-      border-radius: 28px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      width: 100%; max-width: 460px; background: #fff; border: 3px solid #cbd5e1; border-radius: 28px;
+      padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 14px;
     }
-    .settings-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .settings-head { display: flex; align-items: center; justify-content: space-between; }
     .settings-head h2 { margin: 0; font-size: 1.25rem; }
-    .field-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-weight: 800;
-    }
-    .settings-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      margin-top: 6px;
-    }
+    .field-row { display: flex; flex-direction: column; gap: 6px; font-weight: 800; }
+    .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 6px; }
 
     main, .game-wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 48px; }
     .banner {
-      background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
-      border: 3px solid #c7d2fe;
-      border-radius: 24px;
-      padding: 16px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
+      background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%); border: 3px solid #c7d2fe;
+      border-radius: 24px; padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between; margin-bottom: 16px;
     }
     .banner h1 { margin: 0 0 4px; font-size: 1.32rem; }
     .banner p { margin: 0; color: var(--mut); font-size: 0.92rem; }
-
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; }
     .card {
-      background: var(--card);
-      border: 3px solid #e2e8f0;
-      border-radius: 24px;
-      padding: 16px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--card); border: 3px solid #e2e8f0; border-radius: 24px; padding: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
     .emoji-hero { font-size: 2.25rem; }
     .card h2 { margin: 0; font-size: 1.12rem; }
     .card p { margin: 0; color: var(--mut); font-size: 0.87rem; line-height: 1.35; }
-
-    .table-deck {
-      margin-top: 18px;
-      background: #fff;
-      border: 3px solid #e2e8f0;
-      border-radius: 24px;
-      padding: 16px;
-    }
-    .deck-top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .deck-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 10px;
-    }
+    .table-deck { margin-top: 18px; background: #fff; border: 3px solid #e2e8f0; border-radius: 24px; padding: 16px; }
+    .deck-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .fact-btn {
-      text-align: left;
-      background: #f8fafc;
-      border: 2px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
+      text-align: left; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 16px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
     .fact-btn:hover { border-color: var(--pri); background: #eef2ff; }
-
     .game-wrap { display: none; }
     .game-wrap.open { display: block; }
-    .hud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      font-weight: 800;
-    }
+    .hud { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; font-weight: 800; }
     .stage {
-      background: #fff;
-      border: 3px solid #e2e8f0;
-      border-radius: 28px;
-      padding: 24px 18px;
-      text-align: center;
-      min-height: 420px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-      position: relative;
-      overflow: hidden;
+      background: #fff; border: 3px solid #e2e8f0; border-radius: 28px; padding: 24px 18px;
+      text-align: center; min-height: 420px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); position: relative; overflow: hidden;
     }
     .question-emojis { font-size: 2.2rem; min-height: 52px; margin-bottom: 8px; }
     .question-text { font-size: 2.45rem; font-weight: 900; margin: 6px 0 16px; }
     .cake-tray {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-      align-items: center;
-      background: #fffbeb;
-      border: 3px solid #fde68a;
-      border-radius: 24px;
-      padding: 14px 22px;
-      margin: 4px auto 20px;
-      font-size: 2.6rem;
-      line-height: 1;
+      display: inline-flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
+      background: #fffbeb; border: 3px solid #fde68a; border-radius: 24px; padding: 14px 22px; margin: 4px auto 20px; font-size: 2.6rem; line-height: 1;
     }
-    .cake-slot {
-      width: 58px;
-      height: 58px;
-      border-radius: 16px;
-      display: grid;
-      place-items: center;
-      background: #ffffff;
-      border: 2px dashed #cbd5e1;
-    }
-    .cake-slot.filled {
-      border-style: solid;
-      border-color: #f59e0b;
-      background: #fef3c7;
-    }
-    .choices {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 12px;
-      max-width: 620px;
-      margin: 0 auto;
-    }
-    .choice {
-      font-size: 1.5rem;
-      padding: 16px;
-      border-radius: 20px;
-      background: #f8fafc;
-      border: 3px solid #cbd5e1;
-    }
+    .cake-slot { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; background: #ffffff; border: 2px dashed #cbd5e1; }
+    .cake-slot.filled { border-style: solid; border-color: #f59e0b; background: #fef3c7; }
+    .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; max-width: 620px; margin: 0 auto; }
+    .choice { font-size: 1.5rem; padding: 16px; border-radius: 20px; background: #f8fafc; border: 3px solid #cbd5e1; }
     .choice.ok { background: #dcfce7; border-color: var(--ok); color: #14532d; }
     .choice.bad { background: #ffe4e6; border-color: var(--bad); color: #881337; }
     .balloon-zone {
-      position: relative;
-      height: 265px;
-      border-radius: 20px;
-      background: linear-gradient(180deg, #bae6fd 0%, #f0f9ff 100%);
-      overflow: hidden;
-      border: 2px solid #7dd3fc;
-      margin-top: 12px;
+      position: relative; height: 265px; border-radius: 20px; background: linear-gradient(180deg, #bae6fd 0%, #f0f9ff 100%);
+      overflow: hidden; border: 2px solid #7dd3fc; margin-top: 12px;
     }
     .balloon {
-      position: absolute;
-      bottom: -64px;
-      width: 78px;
-      height: 92px;
-      border-radius: 50% 50% 45% 45%;
-      border: 3px solid rgba(255,255,255,0.85);
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: #fff;
-      display: grid;
-      place-items: center;
-      box-shadow: inset -8px -10px 16px rgba(0,0,0,0.16);
-      animation: rise var(--dur, 6s) linear forwards;
+      position: absolute; bottom: -64px; width: 78px; height: 92px; border-radius: 50% 50% 45% 45%;
+      border: 3px solid rgba(255,255,255,0.85); font-size: 1.45rem; font-weight: 900; color: #fff;
+      display: grid; place-items: center; box-shadow: inset -8px -10px 16px rgba(0,0,0,0.16); animation: rise var(--dur, 6s) linear forwards;
     }
-    @keyframes rise {
-      from { transform: translateY(0); }
-      to { transform: translateY(-355px); }
-    }
-    .mem-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(72px, 1fr));
-      gap: 10px;
-      max-width: 540px;
-      margin: 12px auto 0;
-    }
-    .mem-tile {
-      min-height: 78px;
-      font-size: 1.25rem;
-      font-weight: 900;
-      border-radius: 18px;
-      background: #eef2ff;
-      border: 3px solid #c7d2fe;
-    }
+    @keyframes rise { from { transform: translateY(0); } to { transform: translateY(-355px); } }
+    .mem-grid { display: grid; grid-template-columns: repeat(4, minmax(72px, 1fr)); gap: 10px; max-width: 540px; margin: 12px auto 0; }
+    .mem-tile { min-height: 78px; font-size: 1.25rem; font-weight: 900; border-radius: 18px; background: #eef2ff; border: 3px solid #c7d2fe; }
     .mem-tile.done { background: #dcfce7; border-color: var(--ok); color: #14532d; }
-
     .bow-arena {
-      position: relative;
-      height: 310px;
-      border-radius: 22px;
-      background: linear-gradient(180deg, #0f172a 0%, #1e293b 68%, #14532d 100%);
-      overflow: hidden;
-      margin-top: 8px;
-      border: 3px solid #334155;
-      touch-action: manipulation;
+      position: relative; height: 310px; border-radius: 22px; background: linear-gradient(180deg, #0f172a 0%, #1e293b 68%, #14532d 100%);
+      overflow: hidden; margin-top: 8px; border: 3px solid #334155; touch-action: manipulation;
     }
     .target-btn {
-      position: absolute;
-      width: 72px;
-      height: 72px;
-      border-radius: 999px;
+      position: absolute; width: 72px; height: 72px; border-radius: 999px;
       background: radial-gradient(circle, #fff 0%, #fff 24%, #ef4444 25%, #ef4444 52%, #fff 53%, #fff 74%, #ef4444 75%);
-      color: #0f172a;
-      border: 3px solid #fef08a;
-      font-size: 1.25rem;
-      font-weight: 900;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 6px 14px rgba(0,0,0,0.45);
-      transition: transform 0.14s ease, opacity 0.2s ease;
-      z-index: 2;
+      color: #0f172a; border: 3px solid #fef08a; font-size: 1.25rem; font-weight: 900; transform: translate(-50%, -50%);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45); transition: transform 0.14s ease, opacity 0.2s ease; z-index: 2;
     }
     .target-btn:hover { transform: translate(-50%, -50%) scale(1.08); }
     .target-btn.hit-ok { background: #22c55e; color: #fff; border-color: #bbf7d0; transform: translate(-50%, -50%) scale(1.18); }
     .target-btn.hit-bad { opacity: 0.4; }
-    .bow-pivot {
-      position: absolute;
-      left: 50%;
-      bottom: 34px;
-      width: 0;
-      height: 0;
-      pointer-events: none;
-      z-index: 4;
-    }
-    .bow-rig {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 76px;
-      height: 44px;
-      transform: translate(-50%, -50%) rotate(0deg);
-      transform-origin: 50% 50%;
-      transition: transform 0.08s linear;
-    }
-    .arrow-phys {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 44px;
-      height: 8px;
-      pointer-events: none;
-      z-index: 5;
-      transform-origin: 50% 50%;
-      will-change: transform;
-    }
-    .spark {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: #fde047;
-      pointer-events: none;
-      z-index: 6;
-    }
-    .ladder-wrap {
-      display: flex;
-      flex-direction: column-reverse;
-      gap: 8px;
-      max-width: 340px;
-      margin: 12px auto;
-    }
-    .step-bar {
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: #e2e8f0;
-      font-weight: 900;
-    }
+    .bow-pivot { position: absolute; left: 50%; bottom: 34px; width: 0; height: 0; pointer-events: none; z-index: 4; }
+    .bow-rig { position: absolute; left: 0; top: 0; width: 76px; height: 44px; transform: translate(-50%, -50%) rotate(0deg); transform-origin: 50% 50%; transition: transform 0.08s linear; }
+    .arrow-phys { position: absolute; left: 0; top: 0; width: 44px; height: 8px; pointer-events: none; z-index: 5; transform-origin: 50% 50%; will-change: transform; }
+    .spark { position: absolute; width: 8px; height: 8px; border-radius: 999px; background: #fde047; pointer-events: none; z-index: 6; }
+    .ladder-wrap { display: flex; flex-direction: column-reverse; gap: 8px; max-width: 340px; margin: 12px auto; }
+    .step-bar { padding: 10px 14px; border-radius: 14px; background: #e2e8f0; font-weight: 900; }
     .step-bar.done { background: #22c55e; color: #fff; }
     .step-bar.now { background: #4f46e5; color: #fff; }
-    .timer-pill {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: #fee2e2;
-      color: #991b1b;
-      font-weight: 900;
-      margin-bottom: 8px;
-    }
-    .seq-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-      margin: 12px 0 20px;
-    }
-    .seq-chip {
-      background: #eef2ff;
-      border: 3px solid #c7d2fe;
-      border-radius: 18px;
-      padding: 12px 18px;
-      font-size: 1.8rem;
-      font-weight: 900;
-    }
-    .seq-chip.hole {
-      background: #fef3c7;
-      border-color: var(--gold);
-      border-style: dashed;
-    }
+    .timer-pill { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-weight: 900; margin-bottom: 8px; }
+    .seq-box { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 12px 0 20px; }
+    .seq-chip { background: #eef2ff; border: 3px solid #c7d2fe; border-radius: 18px; padding: 12px 18px; font-size: 1.8rem; font-weight: 900; }
+    .seq-chip.hole { background: #fef3c7; border-color: var(--gold); border-style: dashed; }
     .feedback { margin-top: 14px; font-size: 1.2rem; font-weight: 800; min-height: 28px; }
     .pizza-tray { font-size: 1.7rem; letter-spacing: 2px; margin: 10px 0 18px; min-height: 44px; }
     .chest-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
-    .sticker {
-      background: #fef3c7;
-      border: 2px solid var(--gold);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-weight: 800;
-    }
+    .sticker { background: #fef3c7; border: 2px solid var(--gold); border-radius: 999px; padding: 6px 12px; font-weight: 800; }
   </style>
 </head>
 <body>
@@ -530,27 +232,16 @@
         <div class="dot active" id="dot1"></div>
         <div class="dot" id="dot2"></div>
       </div>
-
       <div id="stepDiff">
         <div class="hero-float">🚀🧮✨</div>
         <h2 class="onboard-title">¡Bienvenido a EmojiMath Kids!</h2>
         <p class="onboard-sub">Elige el tipo de dificultad para empezar.</p>
         <div class="diff-picks">
-          <button class="diff-btn" onclick="chooseOnboardingDiff('easy')">
-            <span class="emo">🌱</span>
-            <strong>Fácil</strong>
-          </button>
-          <button class="diff-btn" onclick="chooseOnboardingDiff('normal')">
-            <span class="emo">⚡</span>
-            <strong>Normal</strong>
-          </button>
-          <button class="diff-btn" onclick="chooseOnboardingDiff('hard')">
-            <span class="emo">🔥</span>
-            <strong>Difícil</strong>
-          </button>
+          <button class="diff-btn" onclick="chooseOnboardingDiff('easy')"><span class="emo">🌱</span><strong>Fácil</strong></button>
+          <button class="diff-btn" onclick="chooseOnboardingDiff('normal')"><span class="emo">⚡</span><strong>Normal</strong></button>
+          <button class="diff-btn" onclick="chooseOnboardingDiff('hard')"><span class="emo">🔥</span><strong>Difícil</strong></button>
         </div>
       </div>
-
       <div id="stepVoice" style="display:none;">
         <div class="hero-float">🎙️🔊</div>
         <h2 class="onboard-title">¿Quieres que te hable?</h2>
@@ -589,17 +280,10 @@
         <label for="tableSelect">Tabla</label>
         <select id="tableSelect">
           <option value="mix">Mezcla</option>
-          <option value="2">Tabla del 2</option>
-          <option value="3">Tabla del 3</option>
-          <option value="4">Tabla del 4</option>
-          <option value="5">Tabla del 5</option>
-          <option value="6">Tabla del 6</option>
-          <option value="7">Tabla del 7</option>
-          <option value="8">Tabla del 8</option>
-          <option value="9">Tabla del 9</option>
-          <option value="10">Tabla del 10</option>
-          <option value="11">Tabla del 11</option>
-          <option value="12">Tabla del 12</option>
+          <option value="2">Tabla del 2</option><option value="3">Tabla del 3</option><option value="4">Tabla del 4</option>
+          <option value="5">Tabla del 5</option><option value="6">Tabla del 6</option><option value="7">Tabla del 7</option>
+          <option value="8">Tabla del 8</option><option value="9">Tabla del 9</option><option value="10">Tabla del 10</option>
+          <option value="11">Tabla del 11</option><option value="12">Tabla del 12</option>
         </select>
       </div>
       <div class="field-row">
@@ -632,54 +316,19 @@
         <button onclick="stopSpeech()">⏹ Callar</button>
       </div>
     </div>
-
     <div class="grid">
-      <div class="card">
-        <div><div class="emoji-hero">🎈🔢</div><h2>Globos de Tablas</h2><p>Explota el globo correcto antes de que vuele.</p></div>
-        <button class="primary" onclick="startGame('balloons')">Jugar Globos</button>
-      </div>
-      <div class="card">
-        <div><div class="emoji-hero">🍕✨</div><h2>Pizzería Multiplicadora</h2><p>Cuenta las cajas y elige el total.</p></div>
-        <button class="primary" onclick="startGame('pizza')">Jugar Pizzería</button>
-      </div>
-      <div class="card">
-        <div><div class="emoji-hero">⚡🧠</div><h2>Reto Express</h2><p>Multiplicación directa con racha.</p></div>
-        <button class="primary" onclick="startGame('express')">Jugar Reto</button>
-      </div>
-      <div class="card">
-        <div><div class="emoji-hero">🃏🔥</div><h2>Memoria de Tablas</h2><p>Une cada operación con su resultado.</p></div>
-        <button class="primary" onclick="startGame('memory')">Jugar Memoria</button>
-      </div>
-      <div class="card">
-        <div><div class="emoji-hero">🏹🎯</div><h2>Tiro al Blanco</h2><p>Apunta y dispara con físicas al punto exacto.</p></div>
-        <button class="primary" onclick="startGame('targets')">Jugar Arco</button>
-      </div>
-      <div class="card">
-        <div><div class="emoji-hero">🪜🚀</div><h2>Escalera de Tablas</h2><p>Sube del 1 al 6 sin romper la racha.</p></div>
-        <button class="primary" onclick="startGame('ladder')">Jugar Escalera</button>
-      </div>
-      <div class="card">
-        <div><div class="emoji-hero">💣⏱️</div><h2>Desactiva la Bomba</h2><p>Resuelve antes de que llegue a cero.</p></div>
-        <button class="primary" onclick="startGame('bomb')">Jugar Bomba</button>
-      </div>
-      <div class="card">
-        <div><div class="emoji-hero">⚖️🧮</div><h2>Balanza Matemática</h2><p>Encuentra el número que iguala ambos lados.</p></div>
-        <button class="primary" onclick="startGame('balance')">Jugar Balanza</button>
-      </div>
-      <div class="card">
-        <div><div class="emoji-hero">🍰➗</div><h2>Fracciones con Emojis</h2><p>Elige la fracción que representa las porciones.</p></div>
-        <button class="primary" onclick="startGame('fractions')">Jugar Fracciones</button>
-      </div>
-      <div class="card">
-        <div><div class="emoji-hero">🧩🔢</div><h2>Sucesiones Numéricas</h2><p>Completa el patrón oculto de la serie.</p></div>
-        <button class="primary" onclick="startGame('sequence')">Jugar Series</button>
-      </div>
-      <div class="card">
-        <div><div class="emoji-hero">🏆🎁</div><h2>Cofre de Stickers (Logro)</h2><p>Desbloqueados: <strong id="stickerCount">0</strong></p></div>
-        <button onclick="startGame('stickers')">Ver Logros</button>
-      </div>
+      <div class="card"><div><div class="emoji-hero">🎈🔢</div><h2>Globos de Tablas</h2><p>Explota el globo correcto antes de que vuele.</p></div><button class="primary" onclick="startGame('balloons')">Jugar Globos</button></div>
+      <div class="card"><div><div class="emoji-hero">🍕✨</div><h2>Pizzería Multiplicadora</h2><p>Cuenta las cajas y elige el total.</p></div><button class="primary" onclick="startGame('pizza')">Jugar Pizzería</button></div>
+      <div class="card"><div><div class="emoji-hero">⚡🧠</div><h2>Reto Express</h2><p>Multiplicación directa con racha.</p></div><button class="primary" onclick="startGame('express')">Jugar Reto</button></div>
+      <div class="card"><div><div class="emoji-hero">🃏🔥</div><h2>Memoria de Tablas</h2><p>Une cada operación con su resultado.</p></div><button class="primary" onclick="startGame('memory')">Jugar Memoria</button></div>
+      <div class="card"><div><div class="emoji-hero">🏹🎯</div><h2>Tiro al Blanco</h2><p>Apunta y dispara con físicas al punto exacto.</p></div><button class="primary" onclick="startGame('targets')">Jugar Arco</button></div>
+      <div class="card"><div><div class="emoji-hero">🪜🚀</div><h2>Escalera de Tablas</h2><p>Sube del 1 al 6 sin romper la racha.</p></div><button class="primary" onclick="startGame('ladder')">Jugar Escalera</button></div>
+      <div class="card"><div><div class="emoji-hero">💣⏱️</div><h2>Desactiva la Bomba</h2><p>Resuelve antes de que llegue a cero.</p></div><button class="primary" onclick="startGame('bomb')">Jugar Bomba</button></div>
+      <div class="card"><div><div class="emoji-hero">⚖️🧮</div><h2>Balanza Matemática</h2><p>Encuentra el número que iguala ambos lados.</p></div><button class="primary" onclick="startGame('balance')">Jugar Balanza</button></div>
+      <div class="card"><div><div class="emoji-hero">🍰➗</div><h2>Fracciones con Emojis</h2><p>Elige la fracción que representa las porciones.</p></div><button class="primary" onclick="startGame('fractions')">Jugar Fracciones</button></div>
+      <div class="card"><div><div class="emoji-hero">🧩🔢</div><h2>Sucesiones Numéricas</h2><p>Completa el patrón oculto de la serie.</p></div><button class="primary" onclick="startGame('sequence')">Jugar Series</button></div>
+      <div class="card"><div><div class="emoji-hero">🏆🎁</div><h2>Cofre de Stickers (Logro)</h2><p>Desbloqueados: <strong id="stickerCount">0</strong></p></div><button onclick="startGame('stickers')">Ver Logros</button></div>
     </div>
-
     <section class="table-deck">
       <div class="deck-top">
         <h2 style="margin:0;">📘 Tarjetas de práctica</h2>
@@ -699,6 +348,12 @@
   </section>
 
   <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
     const diffSelect = document.getElementById('diffSelect');
     const tableSelect = document.getElementById('tableSelect');
     const voiceSelect = document.getElementById('voiceSelect');
@@ -719,11 +374,7 @@
     let lastSpoken = '', lastAudioKey = '', lastQuestionKey = '';
     let balloonTimer = null, roundTimer = null, seqTimer = null, audioCtx = null, currentAudio = null, rafId = null;
 
-    const ASK_LINES = [
-      (a, b) => `${a} por ${b}`,
-      (a, b) => `¿Cuánto es ${a} por ${b}?`,
-      (a, b) => `${a} por ${b}, ¿cuánto da?`
-    ];
+    const ASK_LINES = [(a,b)=>`${a} por ${b}`, (a,b)=>`¿Cuánto es ${a} por ${b}?`, (a,b)=>`${a} por ${b}, ¿cuánto da?`];
     const OK_LINES = ['¡Correcto!', '¡Muy bien!', '¡Excelente!'];
     const BAD_LINES = ['Incorrecto.'];
 
@@ -740,21 +391,10 @@
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.connect(g); g.connect(audioCtx.destination);
-        if (type === 'ok') {
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(523, audioCtx.currentTime);
-          o.frequency.exponentialRampToValueAtTime(784, audioCtx.currentTime + 0.15);
-        } else if (type === 'twang') {
-          o.type = 'sawtooth';
-          o.frequency.setValueAtTime(190, audioCtx.currentTime);
-          o.frequency.exponentialRampToValueAtTime(95, audioCtx.currentTime + 0.11);
-        } else {
-          o.type = 'sine';
-          o.frequency.setValueAtTime(220, audioCtx.currentTime);
-          o.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.17);
-        }
-        g.gain.setValueAtTime(0.06, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.19);
+        if (type === 'ok') { o.type = 'triangle'; o.frequency.setValueAtTime(523, audioCtx.currentTime); o.frequency.exponentialRampToValueAtTime(784, audioCtx.currentTime + 0.15); }
+        else if (type === 'twang') { o.type = 'sawtooth'; o.frequency.setValueAtTime(190, audioCtx.currentTime); o.frequency.exponentialRampToValueAtTime(95, audioCtx.currentTime + 0.11); }
+        else { o.type = 'sine'; o.frequency.setValueAtTime(220, audioCtx.currentTime); o.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.17); }
+        g.gain.setValueAtTime(0.06, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.19);
         o.start(); o.stop(audioCtx.currentTime + 0.2);
       } catch {}
     }
@@ -764,25 +404,12 @@
       voices = window.speechSynthesis.getVoices();
       const es = voices.filter(v => v.lang.toLowerCase().startsWith('es'));
       const pool = es.length ? es : voices;
-      pool.sort((a, b) => {
-        const s = v => (/natural|neural/i.test(v.name) ? 6 : 0)
-          + (/online|microsoft|google/i.test(v.name) ? 4 : 0)
-          + (/dalia|jorge|paloma|elvira|sofia|camila|mateo/i.test(v.name) ? 2 : 0)
-          + (/mx|us|es-419|co|ar/i.test(v.lang) ? 1 : 0);
-        return s(b) - s(a);
-      });
-      const optionsHtml = '<option value="">Auto (conversación)</option>' + pool.map(v =>
-        `<option value="${voices.indexOf(v)}">${v.name} (${v.lang})</option>`
-      ).join('');
-      voiceSelect.innerHTML = optionsHtml;
-      onboardVoiceSelect.innerHTML = optionsHtml;
+      pool.sort((a,b) => (/natural|neural/i.test(b.name)?6:0)-(/natural|neural/i.test(a.name)?6:0));
+      const html = '<option value="">Auto (conversación)</option>' + pool.map(v => `<option value="${voices.indexOf(v)}">${v.name} (${v.lang})</option>`).join('');
+      voiceSelect.innerHTML = html; onboardVoiceSelect.innerHTML = html;
       voiceInfo.textContent = pool[0] ? `Voz: ${pool[0].name}` : 'Voz del sistema';
     }
-
-    if ('speechSynthesis' in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
+    if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
 
     function pickVoice() {
       if (!voices.length) return null;
@@ -791,18 +418,8 @@
       return es.find(v => /natural|neural|online|google|dalia|jorge|paloma|elvira/i.test(v.name)) || es[0] || voices[0];
     }
 
-    function stopTimers() {
-      clearInterval(balloonTimer);
-      clearInterval(roundTimer);
-      clearTimeout(seqTimer);
-      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    }
-
-    function stopSpeech() {
-      clearTimeout(seqTimer);
-      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-      window.speechSynthesis?.cancel();
-    }
+    function stopTimers() { clearInterval(balloonTimer); clearInterval(roundTimer); clearTimeout(seqTimer); if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+    function stopSpeech() { clearTimeout(seqTimer); if (currentAudio) { currentAudio.pause(); currentAudio = null; } window.speechSynthesis?.cancel(); }
 
     function speak(text, mood = 'ask', audioKey = '') {
       const clean = String(text).replace(/\bveces\b/gi, 'por');
@@ -817,77 +434,32 @@
       }
       speakSynth(clean, mood);
     }
-
-    function speakQuestion(a, b, key) {
-      const line = ASK_LINES[Math.floor(Math.random() * ASK_LINES.length)](a, b);
-      speak(line, 'ask', key);
-    }
-
-    function speakReaction(ok) {
-      const pool = ok ? OK_LINES : BAD_LINES;
-      const line = pool[Math.floor(Math.random() * pool.length)];
-      speak(line, ok ? 'ok' : 'bad', ok ? 'correcto' : 'incorrecto');
-    }
-
+    function speakQuestion(a, b, key) { speak(ASK_LINES[Math.floor(Math.random() * ASK_LINES.length)](a, b), 'ask', key); }
+    function speakReaction(ok) { const pool = ok ? OK_LINES : BAD_LINES; speak(pool[Math.floor(Math.random() * pool.length)], ok ? 'ok' : 'bad', ok ? 'correcto' : 'incorrecto'); }
     function speakSynth(clean, mood = 'ask') {
       if (!('speechSynthesis' in window)) return;
       const u = new SpeechSynthesisUtterance(clean);
-      const v = pickVoice();
-      if (v) u.voice = v;
-      u.lang = v?.lang || 'es-MX';
+      const v = pickVoice(); if (v) u.voice = v; u.lang = v?.lang || 'es-MX';
       const cfg = diffConfig();
-      const jitter = (Math.random() - 0.5) * 0.04;
-      u.rate = Math.max(0.84, Math.min(1.08, cfg.speed + (mood === 'ok' ? 0.04 : 0) + jitter));
+      u.rate = Math.max(0.84, Math.min(1.08, cfg.speed + (mood === 'ok' ? 0.04 : 0)));
       u.pitch = mood === 'ok' ? 1.03 : mood === 'bad' ? 0.96 : 0.99;
       window.speechSynthesis.speak(u);
     }
 
-    /* Ajustes */
-    function openSettings() {
-      stopSpeech();
-      settingsOverlay.classList.add('open');
-    }
-    function closeSettings() {
-      settingsOverlay.classList.remove('open');
-    }
-    settingsOverlay.addEventListener('click', (e) => {
-      if (e.target === settingsOverlay) closeSettings();
-    });
-    function openOnboardingFromSettings() {
-      closeSettings();
-      openOnboarding();
-    }
+    function openSettings() { stopSpeech(); settingsOverlay.classList.add('open'); }
+    function closeSettings() { settingsOverlay.classList.remove('open'); }
+    settingsOverlay.addEventListener('click', (e) => { if (e.target === settingsOverlay) closeSettings(); });
+    function openOnboardingFromSettings() { closeSettings(); openOnboarding(); }
 
-    /* Onboarding */
     function showOnboardingStep(step) {
-      const stepDiff = document.getElementById('stepDiff');
-      const stepVoice = document.getElementById('stepVoice');
-      const dot1 = document.getElementById('dot1');
-      const dot2 = document.getElementById('dot2');
+      const s1 = document.getElementById('stepDiff'), s2 = document.getElementById('stepVoice');
+      const d1 = document.getElementById('dot1'), d2 = document.getElementById('dot2');
       const card = document.getElementById('onboardCard');
-      card.style.animation = 'none';
-      void card.offsetWidth;
-      card.style.animation = 'cardPop 0.35s cubic-bezier(0.2, 1.25, 0.4, 1)';
-      if (step === 1) {
-        stepDiff.style.display = 'block';
-        stepVoice.style.display = 'none';
-        dot1.classList.add('active');
-        dot2.classList.remove('active');
-      } else {
-        stepDiff.style.display = 'none';
-        stepVoice.style.display = 'block';
-        dot1.classList.remove('active');
-        dot2.classList.add('active');
-        onboardVoiceSelect.value = voiceSelect.value;
-        setOnboardingVoice(voiceOn);
-      }
+      card.style.animation = 'none'; void card.offsetWidth; card.style.animation = 'cardPop 0.35s cubic-bezier(0.2, 1.25, 0.4, 1)';
+      if (step === 1) { s1.style.display = 'block'; s2.style.display = 'none'; d1.classList.add('active'); d2.classList.remove('active'); }
+      else { s1.style.display = 'none'; s2.style.display = 'block'; d1.classList.remove('active'); d2.classList.add('active'); onboardVoiceSelect.value = voiceSelect.value; setOnboardingVoice(voiceOn); }
     }
-
-    function chooseOnboardingDiff(level) {
-      diffSelect.value = level;
-      showOnboardingStep(2);
-    }
-
+    function chooseOnboardingDiff(level) { diffSelect.value = level; showOnboardingStep(2); }
     function setOnboardingVoice(enabled) {
       voiceOn = enabled;
       document.getElementById('pickVoiceYes').classList.toggle('selected', enabled);
@@ -895,12 +467,7 @@
       document.getElementById('onboardVoiceRow').style.display = enabled ? 'flex' : 'none';
       if (!enabled) stopSpeech();
     }
-
-    onboardVoiceSelect.onchange = () => {
-      voiceSelect.value = onboardVoiceSelect.value;
-      if (voiceOn) speak('Hola, esta es mi voz.', 'ok');
-    };
-
+    onboardVoiceSelect.onchange = () => { voiceSelect.value = onboardVoiceSelect.value; if (voiceOn) speak('Hola, esta es mi voz.', 'ok'); };
     function finishOnboarding() {
       voiceSelect.value = onboardVoiceSelect.value;
       voiceToggle.textContent = voiceOn ? '🎙️ Voz: ON' : '🔇 Voz: OFF';
@@ -908,36 +475,19 @@
       onboardOverlay.classList.add('hidden');
       if (voiceOn) speak('Listo.', 'ok');
     }
-
-    function openOnboarding() {
-      stopSpeech();
-      onboardOverlay.classList.remove('hidden');
-      showOnboardingStep(1);
-    }
-
-    if (localStorage.getItem('emojimath_onboard_done') === '1') {
-      onboardOverlay.classList.add('hidden');
-    }
+    function openOnboarding() { stopSpeech(); onboardOverlay.classList.remove('hidden'); showOnboardingStep(1); }
+    if (localStorage.getItem('emojimath_onboard_done') === '1') onboardOverlay.classList.add('hidden');
 
     function speakTableSequence() {
-      stopSpeech();
-      const t = tableSelect.value === 'mix' ? 5 : Number(tableSelect.value);
-      let i = 1;
-      const step = () => {
-        if (i > 12 || !voiceOn) return;
-        speak(`${t} por ${i}... ${t * i}`, 'ask', `${t}x${i}`);
-        i++;
-        seqTimer = setTimeout(step, 1850);
-      };
+      stopSpeech(); const t = tableSelect.value === 'mix' ? 5 : Number(tableSelect.value); let i = 1;
+      const step = () => { if (i > 12 || !voiceOn) return; speak(`${t} por ${i}... ${t * i}`, 'ask', `${t}x${i}`); i++; seqTimer = setTimeout(step, 1850); };
       step();
     }
 
     function renderDeck() {
-      const t = tableSelect.value === 'mix' ? 2 : Number(tableSelect.value);
-      deckGrid.innerHTML = '';
+      const t = tableSelect.value === 'mix' ? 2 : Number(tableSelect.value); deckGrid.innerHTML = '';
       for (let i = 1; i <= 12; i++) {
-        const b = document.createElement('button');
-        b.className = 'fact-btn';
+        const b = document.createElement('button'); b.className = 'fact-btn';
         b.innerHTML = `<span><strong>${t} × ${i}</strong> = ${t * i}</span><span>🔊</span>`;
         b.onclick = () => speak(`${t} por ${i}... ${t * i}`, 'ok', `${t}x${i}`);
         deckGrid.appendChild(b);
@@ -946,248 +496,89 @@
     }
 
     tableSelect.onchange = renderDeck;
-    voiceToggle.onclick = () => {
-      voiceOn = !voiceOn;
-      voiceToggle.textContent = voiceOn ? '🎙️ Voz: ON' : '🔇 Voz: OFF';
-      if (!voiceOn) stopSpeech();
-      else speak('Listo.', 'ok');
-    };
-    document.getElementById('repeatVoiceBtn').onclick = () => {
-      if (lastSpoken) speak(lastSpoken, 'ask', lastAudioKey);
-    };
+    voiceToggle.onclick = () => { voiceOn = !voiceOn; voiceToggle.textContent = voiceOn ? '🎙️ Voz: ON' : '🔇 Voz: OFF'; if (!voiceOn) stopSpeech(); else speak('Listo.', 'ok'); };
+    document.getElementById('repeatVoiceBtn').onclick = () => { if (lastSpoken) speak(lastSpoken, 'ask', lastAudioKey); };
 
-    function pickA() {
-      const v = tableSelect.value;
-      const d = diffSelect.value;
-      if (v !== 'mix') return Number(v);
-      if (d === 'easy') return Math.floor(Math.random() * 5) + 2;
-      if (d === 'hard') return Math.floor(Math.random() * 9) + 4;
-      return Math.floor(Math.random() * 9) + 2;
-    }
-
-    function nextPair(maxB) {
-      let a = 2, b = 2, key = '';
-      for (let tries = 0; tries < 20; tries++) {
-        a = pickA();
-        b = Math.floor(Math.random() * maxB) + 1;
-        key = `${a}x${b}`;
-        if (key !== lastQuestionKey) break;
-      }
-      lastQuestionKey = key;
-      return { a, b, ans: a * b, key };
-    }
-
-    function makeChoices(answer, count) {
-      const set = new Set([answer]);
-      while (set.size < count) {
-        const delta = Math.floor(Math.random() * 13) - 6;
-        const cand = Math.max(1, answer + delta);
-        if (cand !== answer) set.add(cand);
-      }
-      return [...set].sort(() => Math.random() - 0.5);
-    }
+    function pickA() { const v = tableSelect.value, d = diffSelect.value; if (v !== 'mix') return Number(v); return d === 'easy' ? Math.floor(Math.random()*5)+2 : d === 'hard' ? Math.floor(Math.random()*9)+4 : Math.floor(Math.random()*9)+2; }
+    function nextPair(maxB) { let a=2,b=2,key=''; for(let t=0;t<20;t++){ a=pickA(); b=Math.floor(Math.random()*maxB)+1; key=`${a}x${b}`; if(key!==lastQuestionKey) break; } lastQuestionKey=key; return {a,b,ans:a*b,key}; }
+    function makeChoices(answer, count) { const set = new Set([answer]); while(set.size<count){ const cand=Math.max(1,answer+(Math.floor(Math.random()*13)-6)); if(cand!==answer) set.add(cand); } return [...set].sort(()=>Math.random()-0.5); }
 
     function updateHud(ok) {
-      let badge = null;
-      const mult = diffSelect.value === 'hard' ? 2 : diffSelect.value === 'easy' ? 1 : 1.5;
+      let badge = null; const mult = diffSelect.value === 'hard' ? 2 : diffSelect.value === 'easy' ? 1 : 1.5;
       if (ok) {
-        score += Math.round((10 + streak * 2) * mult);
-        streak += 1;
-        if (streak % 3 === 0) {
-          trophies++;
-          badge = STICKER_POOL.find(s => !unlocked.includes(s)) || null;
-          if (badge) {
-            unlocked.push(badge);
-            localStorage.setItem('emojimath_stickers', JSON.stringify(unlocked));
-            document.getElementById('stickerCount').textContent = unlocked.length;
-          }
-        }
-      } else {
-        streak = 0;
-      }
-      document.getElementById('score').textContent = score;
-      document.getElementById('streak').textContent = streak;
-      document.getElementById('trophies').textContent = trophies;
+        score += Math.round((10 + streak * 2) * mult); streak += 1;
+        if (streak % 3 === 0) { trophies++; badge = STICKER_POOL.find(s => !unlocked.includes(s)) || null; if (badge) { unlocked.push(badge); localStorage.setItem('emojimath_stickers', JSON.stringify(unlocked)); document.getElementById('stickerCount').textContent = unlocked.length; } }
+      } else streak = 0;
+      document.getElementById('score').textContent = score; document.getElementById('streak').textContent = streak; document.getElementById('trophies').textContent = trophies;
       return badge;
     }
 
-    function startGame(mode) {
-      stopTimers(); stopSpeech();
-      currentGame = mode; score = 0; streak = 0; trophies = 0; ladderStep = 1; lastQuestionKey = '';
-      lobby.style.display = 'none'; gameWrap.classList.add('open');
-      nextRound();
-    }
-
-    function backLobby() {
-      stopTimers(); stopSpeech();
-      gameWrap.classList.remove('open'); lobby.style.display = 'block';
-      renderDeck();
-    }
+    function startGame(mode) { stopTimers(); stopSpeech(); currentGame = mode; score = 0; streak = 0; trophies = 0; ladderStep = 1; lastQuestionKey = ''; lobby.style.display = 'none'; gameWrap.classList.add('open'); nextRound(); }
+    function backLobby() { stopTimers(); stopSpeech(); gameWrap.classList.remove('open'); lobby.style.display = 'block'; renderDeck(); }
 
     function nextRound() {
       stopTimers();
-      if (currentGame === 'balloons') renderBalloons();
-      if (currentGame === 'pizza') renderPizza();
-      if (currentGame === 'express') renderExpress();
-      if (currentGame === 'memory') renderMemory();
-      if (currentGame === 'targets') renderTargets();
-      if (currentGame === 'ladder') renderLadder();
-      if (currentGame === 'bomb') renderBomb();
-      if (currentGame === 'balance') renderBalance();
-      if (currentGame === 'fractions') renderFractions();
-      if (currentGame === 'sequence') renderSequence();
-      if (currentGame === 'stickers') renderStickers();
+      const map = { balloons: renderBalloons, pizza: renderPizza, express: renderExpress, memory: renderMemory, targets: renderTargets, ladder: renderLadder, bomb: renderBomb, balance: renderBalance, fractions: renderFractions, sequence: renderSequence, stickers: renderStickers };
+      map[currentGame]?.();
     }
 
     function renderChoiceRound(emoji, title, opts, ans, delayMs = 680, topVisualHtml = '') {
-      stage.innerHTML = `
-        <div class="question-emojis">${emoji}</div>
-        ${topVisualHtml}
-        ${title ? `<div class="question-text">${title}</div>` : ''}
-        <div class="choices" id="choices"></div>
-        <div class="feedback" id="fb"></div>
-      `;
+      stage.innerHTML = `<div class="question-emojis">${emoji}</div>${topVisualHtml}${title ? `<div class="question-text">${title}</div>` : ''}<div class="choices" id="choices"></div><div class="feedback" id="fb"></div>`;
       const el = document.getElementById('choices');
       opts.forEach(v => {
-        const btn = document.createElement('button');
-        btn.className = 'choice'; btn.textContent = v;
+        const btn = document.createElement('button'); btn.className = 'choice'; btn.textContent = v;
         btn.onclick = () => {
           const fb = document.getElementById('fb');
-          if (v === ans) {
-            btn.classList.add('ok'); playTone('ok'); const badge = updateHud(true);
-            fb.textContent = badge ? `🏆 ${badge}` : '✅';
-            speakReaction(true); setTimeout(nextRound, delayMs);
-          } else {
-            btn.classList.add('bad'); playTone('bad'); updateHud(false);
-            fb.textContent = 'Incorrecto'; speakReaction(false);
-          }
+          if (v === ans) { btn.classList.add('ok'); playTone('ok'); const badge = updateHud(true); fb.textContent = badge ? `🏆 ${badge}` : '✅'; speakReaction(true); setTimeout(nextRound, delayMs); }
+          else { btn.classList.add('bad'); playTone('bad'); updateHud(false); fb.textContent = 'Incorrecto'; speakReaction(false); }
         };
         el.appendChild(btn);
       });
     }
 
-    function renderStickers() {
-      stage.innerHTML = `
-        <div class="question-emojis">🏆🎁✨</div>
-        <h2>Logros · Cofre de Stickers</h2>
-        <div class="chest-row">
-          ${STICKER_POOL.map(s => `<div class="sticker">${unlocked.includes(s) ? s + ' OK' : '🔒'}</div>`).join('')}
-        </div>
-      `;
-    }
+    function renderStickers() { stage.innerHTML = `<div class="question-emojis">🏆🎁✨</div><h2>Logros · Cofre de Stickers</h2><div class="chest-row">${STICKER_POOL.map(s => `<div class="sticker">${unlocked.includes(s) ? s + ' OK' : '🔒'}</div>`).join('')}</div>`; }
 
     function renderBalloons() {
-      const cfg = diffConfig();
-      const { a, b, ans, key } = nextPair(cfg.maxB);
-      speakQuestion(a, b, key);
-      stage.innerHTML = `
-        <div class="question-emojis">🎈🎯🎈</div>
-        <div class="question-text">${a} × ${b} = ?</div>
-        <div class="balloon-zone" id="zone"></div>
-        <div class="feedback" id="fb"></div>
-      `;
-      const zone = document.getElementById('zone');
-      const colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'];
-      const vals = makeChoices(ans, cfg.choices);
+      const cfg = diffConfig(), { a, b, ans, key } = nextPair(cfg.maxB); speakQuestion(a, b, key);
+      stage.innerHTML = `<div class="question-emojis">🎈🎯🎈</div><div class="question-text">${a} × ${b} = ?</div><div class="balloon-zone" id="zone"></div><div class="feedback" id="fb"></div>`;
+      const zone = document.getElementById('zone'), colors = ['#ef4444','#3b82f6','#10b981','#f59e0b','#8b5cf6'], vals = makeChoices(ans, cfg.choices);
       const spawn = () => {
-        const val = vals[Math.floor(Math.random() * vals.length)];
-        const btn = document.createElement('button');
-        btn.className = 'balloon'; btn.textContent = val;
-        btn.style.left = `${8 + Math.random() * 78}%`;
-        btn.style.background = colors[Math.floor(Math.random() * colors.length)];
-        btn.style.setProperty('--dur', `${cfg.dur}s`);
-        btn.onclick = () => {
-          const fb = document.getElementById('fb');
-          if (val === ans) {
-            playTone('ok'); const badge = updateHud(true);
-            fb.textContent = badge ? `🎉 ${badge}` : '🎉';
-            speakReaction(true); setTimeout(nextRound, 700);
-          } else {
-            playTone('bad'); updateHud(false);
-            btn.style.opacity = '0.35'; fb.textContent = 'Incorrecto'; speakReaction(false);
-          }
-        };
-        zone.appendChild(btn);
-        setTimeout(() => btn.remove(), cfg.dur * 1000 + 300);
+        const val = vals[Math.floor(Math.random()*vals.length)], btn = document.createElement('button');
+        btn.className = 'balloon'; btn.textContent = val; btn.style.left = `${8+Math.random()*78}%`; btn.style.background = colors[Math.floor(Math.random()*colors.length)]; btn.style.setProperty('--dur', `${cfg.dur}s`);
+        btn.onclick = () => { const fb = document.getElementById('fb'); if (val === ans) { playTone('ok'); const badge = updateHud(true); fb.textContent = badge ? `🎉 ${badge}` : '🎉'; speakReaction(true); setTimeout(nextRound, 700); } else { playTone('bad'); updateHud(false); btn.style.opacity = '0.35'; fb.textContent = 'Incorrecto'; speakReaction(false); } };
+        zone.appendChild(btn); setTimeout(() => btn.remove(), cfg.dur*1000+300);
       };
-      spawn(); spawn();
-      balloonTimer = setInterval(spawn, cfg.balloonMs);
+      spawn(); spawn(); balloonTimer = setInterval(spawn, cfg.balloonMs);
     }
 
     function renderPizza() {
-      const cfg = diffConfig();
-      const { a: boxes, b: slices, ans, key } = nextPair(Math.min(cfg.maxB, 6));
-      speakQuestion(boxes, slices, key);
-      const tray = Array.from({ length: Math.min(boxes, 6) }, () => '🍕'.repeat(Math.min(slices, 5))).join(' | ');
-      stage.innerHTML = `
-        <div class="question-emojis">📦🍕📦</div>
-        <div class="question-text">${boxes} × ${slices} = ?</div>
-        <div class="pizza-tray">${tray}</div>
-        <div class="choices" id="choices"></div>
-        <div class="feedback" id="fb"></div>
-      `;
+      const cfg = diffConfig(), { a: boxes, b: slices, ans, key } = nextPair(Math.min(cfg.maxB, 6)); speakQuestion(boxes, slices, key);
+      const tray = Array.from({length:Math.min(boxes,6)},()=>'🍕'.repeat(Math.min(slices,5))).join(' | ');
+      stage.innerHTML = `<div class="question-emojis">📦🍕📦</div><div class="question-text">${boxes} × ${slices} = ?</div><div class="pizza-tray">${tray}</div><div class="choices" id="choices"></div><div class="feedback" id="fb"></div>`;
       const el = document.getElementById('choices');
       makeChoices(ans, cfg.choices).forEach(v => {
-        const btn = document.createElement('button');
-        btn.className = 'choice'; btn.textContent = `🍕 ${v}`;
-        btn.onclick = () => {
-          const fb = document.getElementById('fb');
-          if (v === ans) {
-            btn.classList.add('ok'); playTone('ok'); const badge = updateHud(true);
-            fb.textContent = badge ? `🏆 ${badge}` : '🌟';
-            speakReaction(true); setTimeout(nextRound, 750);
-          } else {
-            btn.classList.add('bad'); playTone('bad'); updateHud(false);
-            fb.textContent = 'Incorrecto'; speakReaction(false);
-          }
-        };
+        const btn = document.createElement('button'); btn.className = 'choice'; btn.textContent = `🍕 ${v}`;
+        btn.onclick = () => { const fb = document.getElementById('fb'); if (v === ans) { btn.classList.add('ok'); playTone('ok'); const badge = updateHud(true); fb.textContent = badge ? `🏆 ${badge}` : '🌟'; speakReaction(true); setTimeout(nextRound, 750); } else { btn.classList.add('bad'); playTone('bad'); updateHud(false); fb.textContent = 'Incorrecto'; speakReaction(false); } };
         el.appendChild(btn);
       });
     }
 
-    function renderExpress() {
-      const cfg = diffConfig();
-      const { a, b, ans, key } = nextPair(cfg.maxB);
-      speakQuestion(a, b, key);
-      renderChoiceRound('🚀✖️⭐', `${a} × ${b} = ?`, makeChoices(ans, cfg.choices), ans);
-    }
+    function renderExpress() { const cfg = diffConfig(), { a, b, ans, key } = nextPair(cfg.maxB); speakQuestion(a, b, key); renderChoiceRound('🚀✖️⭐', `${a} × ${b} = ?`, makeChoices(ans, cfg.choices), ans); }
 
     function renderMemory() {
-      const cfg = diffConfig();
-      const base = pickA(), pairs = [], used = new Set();
-      while (pairs.length < 4) {
-        const b = Math.floor(Math.random() * cfg.maxB) + 1;
-        if (used.has(b)) continue;
-        used.add(b);
-        const id = pairs.length;
-        pairs.push({ id, label: `${base}×${b}`, key: `${base}x${b}` });
-        pairs.push({ id, label: `${base * b}`, key: '' });
-      }
-      const cards = pairs.sort(() => Math.random() - 0.5);
-      let open = [], matched = new Set();
+      const cfg = diffConfig(), base = pickA(), pairs = [], used = new Set();
+      while (pairs.length < 4) { const b = Math.floor(Math.random()*cfg.maxB)+1; if (used.has(b)) continue; used.add(b); const id = pairs.length; pairs.push({id,label:`${base}×${b}`,key:`${base}x${b}`},{id,label:`${base*b}`,key:''}); }
+      const cards = pairs.sort(()=>Math.random()-0.5); let open = [], matched = new Set();
       stage.innerHTML = `<div class="question-emojis">🃏🔥🃏</div><div class="mem-grid" id="memGrid"></div><div class="feedback" id="fb"></div>`;
       const grid = document.getElementById('memGrid');
       const draw = () => {
         grid.innerHTML = '';
         cards.forEach((c, i) => {
-          const btn = document.createElement('button');
-          const rev = open.includes(i) || matched.has(i);
-          btn.className = `mem-tile ${matched.has(i) ? 'done' : ''}`;
-          btn.textContent = rev ? c.label : '❓';
+          const btn = document.createElement('button'), rev = open.includes(i) || matched.has(i);
+          btn.className = `mem-tile ${matched.has(i) ? 'done' : ''}`; btn.textContent = rev ? c.label : '❓';
           btn.onclick = () => {
-            if (open.length === 2 || rev) return;
-            if (c.key) speak(c.label.replace('×', ' por '), 'ask', c.key);
-            open.push(i); draw();
-            if (open.length === 2) {
-              const [a, b] = open;
-              if (cards[a].id === cards[b].id) {
-                matched.add(a); matched.add(b); playTone('ok'); updateHud(true); open = []; draw();
-                if (matched.size === cards.length) setTimeout(nextRound, 900);
-              } else {
-                playTone('bad'); updateHud(false);
-                setTimeout(() => { open = []; draw(); }, 650);
-              }
-            }
+            if (open.length === 2 || rev) return; if (c.key) speak(c.label.replace('×',' por '), 'ask', c.key); open.push(i); draw();
+            if (open.length === 2) { const [a,b] = open; if (cards[a].id === cards[b].id) { matched.add(a); matched.add(b); playTone('ok'); updateHud(true); open = []; draw(); if (matched.size === cards.length) setTimeout(nextRound, 900); } else { playTone('bad'); updateHud(false); setTimeout(()=>{ open = []; draw(); }, 650); } }
           };
           grid.appendChild(btn);
         });
@@ -1197,276 +588,74 @@
 
     function spawnSparks(arena, x, y, color = '#fde047') {
       for (let i = 0; i < 8; i++) {
-        const s = document.createElement('div');
-        s.className = 'spark';
-        s.style.background = color;
-        s.style.left = `${x}px`;
-        s.style.top = `${y}px`;
-        arena.appendChild(s);
-        const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
-        const dist = 22 + Math.random() * 28;
-        s.animate(
-          [
-            { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
-            { transform: `translate(calc(-50% + ${Math.cos(ang)*dist}px), calc(-50% + ${Math.sin(ang)*dist}px)) scale(0.1)`, opacity: 0 }
-          ],
-          { duration: 360, easing: 'ease-out', fill: 'forwards' }
-        );
+        const s = document.createElement('div'); s.className = 'spark'; s.style.background = color; s.style.left = `${x}px`; s.style.top = `${y}px`; arena.appendChild(s);
+        const ang = (Math.PI*2*i)/8 + Math.random()*0.4, dist = 22 + Math.random()*28;
+        s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(ang)*dist}px), calc(-50% + ${Math.sin(ang)*dist}px)) scale(0.1)`,opacity:0}], {duration:360,easing:'ease-out',fill:'forwards'});
         setTimeout(() => s.remove(), 380);
       }
     }
 
     function renderTargets() {
-      const cfg = diffConfig();
-      const { a, b, ans, key } = nextPair(cfg.maxB);
-      speakQuestion(a, b, key);
-
-      stage.innerHTML = `
-        <div class="question-text">${a} × ${b} = ?</div>
-        <div class="bow-arena" id="bowArena">
-          <div class="bow-pivot" id="bowPivot">
-            <svg class="bow-rig" id="bowRig" viewBox="0 0 80 48" aria-hidden="true">
-              <path d="M10 38 Q40 4 70 38" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
-              <line id="bowString" x1="10" y1="38" x2="70" y2="38" stroke="#e2e8f0" stroke-width="2.5"/>
-              <line x1="40" y1="6" x2="40" y2="40" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-              <polygon points="40,0 34,10 46,10" fill="#38bdf8"/>
-            </svg>
-          </div>
-        </div>
-        <div class="feedback" id="fb"></div>
-      `;
-
-      const arena = document.getElementById('bowArena');
-      const rig = document.getElementById('bowRig');
-      const bowString = document.getElementById('bowString');
-      const vals = makeChoices(ans, cfg.choices);
+      const cfg = diffConfig(), { a, b, ans, key } = nextPair(cfg.maxB); speakQuestion(a, b, key);
+      stage.innerHTML = `<div class="question-text">${a} × ${b} = ?</div><div class="bow-arena" id="bowArena"><div class="bow-pivot" id="bowPivot"><svg class="bow-rig" id="bowRig" viewBox="0 0 80 48"><path d="M10 38 Q40 4 70 38" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/><line id="bowString" x1="10" y1="38" x2="70" y2="38" stroke="#e2e8f0" stroke-width="2.5"/><line x1="40" y1="6" x2="40" y2="40" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><polygon points="40,0 34,10 46,10" fill="#38bdf8"/></svg></div></div><div class="feedback" id="fb"></div>`;
+      const arena = document.getElementById('bowArena'), rig = document.getElementById('bowRig'), bowString = document.getElementById('bowString'), vals = makeChoices(ans, cfg.choices);
       let locked = false;
-
-      const getOrigin = () => {
-        const r = arena.getBoundingClientRect();
-        return { ox: r.width / 2, oy: r.height - 34, r };
-      };
-
-      const aimAtPx = (tx, ty) => {
-        const { ox, oy } = getOrigin();
-        const deg = (Math.atan2(ty - oy, tx - ox) * 180) / Math.PI + 90;
-        const clamped = Math.max(-75, Math.min(75, deg));
-        rig.style.transform = `translate(-50%, -50%) rotate(${clamped}deg)`;
-        return { ox, oy, clamped };
-      };
-
-      arena.addEventListener('pointermove', (e) => {
-        if (locked || e.pointerType === 'touch') return;
-        const r = arena.getBoundingClientRect();
-        aimAtPx(e.clientX - r.left, Math.min(e.clientY - r.top, r.height - 46));
-      });
-
+      const aimAtPx = (tx, ty) => { const r = arena.getBoundingClientRect(), ox = r.width/2, oy = r.height-34, deg = Math.max(-75, Math.min(75, (Math.atan2(ty-oy, tx-ox)*180)/Math.PI + 90)); rig.style.transform = `translate(-50%,-50%) rotate(${deg}deg)`; return {ox, oy}; };
+      arena.addEventListener('pointermove', (e) => { if (!locked && e.pointerType !== 'touch') { const r = arena.getBoundingClientRect(); aimAtPx(e.clientX-r.left, Math.min(e.clientY-r.top, r.height-46)); } });
       const shootTo = (tx, ty, btn, v) => {
-        if (locked) return;
-        locked = true;
-
-        const { ox, oy } = aimAtPx(tx, ty);
-        bowString.setAttribute('y1', '42');
-        bowString.setAttribute('y2', '42');
-        playTone('twang');
-        setTimeout(() => { bowString.setAttribute('y1', '38'); bowString.setAttribute('y2', '38'); }, 70);
-
-        const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        arrow.setAttribute('class', 'arrow-phys');
-        arrow.setAttribute('viewBox', '0 0 44 8');
+        if (locked) return; locked = true; const {ox, oy} = aimAtPx(tx, ty);
+        bowString.setAttribute('y1','42'); bowString.setAttribute('y2','42'); playTone('twang'); setTimeout(()=>{bowString.setAttribute('y1','38');bowString.setAttribute('y2','38');},70);
+        const arrow = document.createElementNS('http://www.w3.org/2000/svg','svg'); arrow.setAttribute('class','arrow-phys'); arrow.setAttribute('viewBox','0 0 44 8');
         arrow.innerHTML = `<line x1="2" y1="4" x2="36" y2="4" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/><polygon points="44,4 34,0 34,8" fill="#38bdf8"/><polygon points="0,1 8,4 0,7" fill="#ef4444"/>`;
         arena.appendChild(arrow);
-
-        const duration = 300, gravity = 460, T = duration / 1000;
-        const vx = (tx - ox) / T;
-        const vy = (ty - oy - 0.5 * gravity * T * T) / T;
-        const start = performance.now();
-
+        const T = 0.3, gravity = 460, vx = (tx-ox)/T, vy = (ty-oy-0.5*gravity*T*T)/T, start = performance.now();
         const step = (now) => {
-          const t = Math.min(T, (now - start) / 1000);
-          const x = ox + vx * t;
-          const y = oy + vy * t + 0.5 * gravity * t * t;
-          const curVy = vy + gravity * t;
-          const angleDeg = (Math.atan2(curVy, vx) * 180) / Math.PI;
-          arrow.style.transform = `translate(${x - 22}px, ${y - 4}px) rotate(${angleDeg}deg)`;
-
-          if (t < T) {
-            rafId = requestAnimationFrame(step);
-          } else {
-            rafId = null;
-            const fb = document.getElementById('fb');
-            if (!fb) return;
-            if (v === ans) {
-              btn.classList.add('hit-ok'); spawnSparks(arena, tx, ty, '#4ade80'); playTone('ok');
-              const badge = updateHud(true); fb.textContent = badge ? `🎯 ${badge}` : '🎯';
-              speakReaction(true); setTimeout(nextRound, 650);
-            } else {
-              btn.classList.add('hit-bad'); spawnSparks(arena, tx, ty, '#f43f5e'); playTone('bad');
-              updateHud(false); fb.textContent = 'Incorrecto'; speakReaction(false);
-              setTimeout(() => arrow.remove(), 220); locked = false;
-            }
+          const t = Math.min(T, (now-start)/1000), x = ox+vx*t, y = oy+vy*t+0.5*gravity*t*t, angleDeg = (Math.atan2(vy+gravity*t, vx)*180)/Math.PI;
+          arrow.style.transform = `translate(${x-22}px,${y-4}px) rotate(${angleDeg}deg)`;
+          if (t < T) rafId = requestAnimationFrame(step);
+          else {
+            rafId = null; const fb = document.getElementById('fb'); if (!fb) return;
+            if (v === ans) { btn.classList.add('hit-ok'); spawnSparks(arena,tx,ty,'#4ade80'); playTone('ok'); const badge = updateHud(true); fb.textContent = badge ? `🎯 ${badge}` : '🎯'; speakReaction(true); setTimeout(nextRound, 650); }
+            else { btn.classList.add('hit-bad'); spawnSparks(arena,tx,ty,'#f43f5e'); playTone('bad'); updateHud(false); fb.textContent = 'Incorrecto'; speakReaction(false); setTimeout(()=>arrow.remove(),220); locked = false; }
           }
         };
         rafId = requestAnimationFrame(step);
       };
-
-      const slots = vals.length <= 3
-        ? [[22, 34], [50, 24], [78, 34]]
-        : vals.length === 4
-          ? [[18, 36], [40, 22], [62, 22], [82, 36]]
-          : [[14, 42], [30, 22], [50, 18], [70, 22], [86, 42], [50, 48]];
-
-      vals.forEach((v, i) => {
-        const [px, py] = slots[i % slots.length];
-        const btn = document.createElement('button');
-        btn.className = 'target-btn'; btn.textContent = v;
-        btn.style.left = `${px}%`; btn.style.top = `${py}%`;
-        btn.addEventListener('pointerdown', (e) => {
-          const r = arena.getBoundingClientRect();
-          shootTo(e.clientX - r.left, e.clientY - r.top, btn, v);
-        });
-        arena.appendChild(btn);
-      });
+      const slots = vals.length<=3 ? [[22,34],[50,24],[78,34]] : vals.length===4 ? [[18,36],[40,22],[62,22],[82,36]] : [[14,42],[30,22],[50,18],[70,22],[86,42],[50,48]];
+      vals.forEach((v, i) => { const [px,py] = slots[i%slots.length], btn = document.createElement('button'); btn.className='target-btn'; btn.textContent=v; btn.style.left=`${px}%`; btn.style.top=`${py}%`; btn.addEventListener('pointerdown',(e)=>{const r=arena.getBoundingClientRect(); shootTo(e.clientX-r.left,e.clientY-r.top,btn,v);}); arena.appendChild(btn); });
     }
 
     function renderLadder() {
-      const cfg = diffConfig();
-      const base = pickA(), ans = base * ladderStep;
-      speakQuestion(base, ladderStep, `${base}x${ladderStep}`);
-      const bars = [1,2,3,4,5,6].map(n =>
-        `<div class="step-bar ${n < ladderStep ? 'done' : n === ladderStep ? 'now' : ''}">Nivel ${n}: ${base} × ${n}</div>`
-      ).join('');
-      stage.innerHTML = `
-        <div class="ladder-wrap">${bars}</div>
-        <div class="choices" id="choices"></div>
-        <div class="feedback" id="fb"></div>
-      `;
+      const cfg = diffConfig(), base = pickA(), ans = base*ladderStep; speakQuestion(base, ladderStep, `${base}x${ladderStep}`);
+      stage.innerHTML = `<div class="ladder-wrap">${[1,2,3,4,5,6].map(n=>`<div class="step-bar ${n<ladderStep?'done':n===ladderStep?'now':''}">Nivel ${n}: ${base} × ${n}</div>`).join('')}</div><div class="choices" id="choices"></div><div class="feedback" id="fb"></div>`;
       const el = document.getElementById('choices');
-      makeChoices(ans, cfg.choices).forEach(v => {
-        const btn = document.createElement('button');
-        btn.className = 'choice'; btn.textContent = v;
-        btn.onclick = () => {
-          const fb = document.getElementById('fb');
-          if (v === ans) {
-            btn.classList.add('ok'); playTone('ok'); const badge = updateHud(true);
-            fb.textContent = badge ? `🪜 ${badge}` : '🪜';
-            ladderStep = ladderStep >= 6 ? 1 : ladderStep + 1;
-            speakReaction(true); setTimeout(nextRound, 650);
-          } else {
-            btn.classList.add('bad'); playTone('bad'); updateHud(false);
-            ladderStep = 1; fb.textContent = 'Incorrecto'; speakReaction(false);
-            setTimeout(nextRound, 720);
-          }
-        };
-        el.appendChild(btn);
-      });
+      makeChoices(ans, cfg.choices).forEach(v => { const btn = document.createElement('button'); btn.className='choice'; btn.textContent=v; btn.onclick=()=>{ const fb=document.getElementById('fb'); if(v===ans){btn.classList.add('ok');playTone('ok');const badge=updateHud(true);fb.textContent=badge?`🪜 ${badge}`:'🪜';ladderStep=ladderStep>=6?1:ladderStep+1;speakReaction(true);setTimeout(nextRound,650);}else{btn.classList.add('bad');playTone('bad');updateHud(false);ladderStep=1;fb.textContent='Incorrecto';speakReaction(false);setTimeout(nextRound,720);} }; el.appendChild(btn); });
     }
 
     function renderBomb() {
-      const cfg = diffConfig();
-      let left = cfg.bombSec;
-      const { a, b, ans, key } = nextPair(cfg.maxB);
-      speakQuestion(a, b, key);
-      stage.innerHTML = `
-        <div class="timer-pill" id="tPill">💣 ${left}s</div>
-        <div class="question-text">${a} × ${b} = ?</div>
-        <div class="choices" id="choices"></div>
-        <div class="feedback" id="fb"></div>
-      `;
+      const cfg = diffConfig(); let left = cfg.bombSec; const { a, b, ans, key } = nextPair(cfg.maxB); speakQuestion(a, b, key);
+      stage.innerHTML = `<div class="timer-pill" id="tPill">💣 ${left}s</div><div class="question-text">${a} × ${b} = ?</div><div class="choices" id="choices"></div><div class="feedback" id="fb"></div>`;
       const el = document.getElementById('choices');
-      makeChoices(ans, cfg.choices).forEach(v => {
-        const btn = document.createElement('button');
-        btn.className = 'choice'; btn.textContent = v;
-        btn.onclick = () => {
-          const fb = document.getElementById('fb');
-          if (v === ans) {
-            stopTimers(); btn.classList.add('ok'); playTone('ok'); const badge = updateHud(true);
-            fb.textContent = badge ? `🧯 ${badge}` : '🧯';
-            speakReaction(true); setTimeout(nextRound, 650);
-          } else {
-            btn.classList.add('bad'); playTone('bad'); updateHud(false);
-            fb.textContent = 'Incorrecto'; speakReaction(false);
-          }
-        };
-        el.appendChild(btn);
-      });
-      roundTimer = setInterval(() => {
-        left--;
-        const pill = document.getElementById('tPill');
-        if (pill) pill.textContent = `💣 ${Math.max(0, left)}s`;
-        if (left <= 0) {
-          stopTimers(); playTone('bad'); updateHud(false);
-          document.getElementById('fb').textContent = 'Incorrecto';
-          speakReaction(false); setTimeout(nextRound, 850);
-        }
-      }, 1000);
+      makeChoices(ans, cfg.choices).forEach(v => { const btn = document.createElement('button'); btn.className='choice'; btn.textContent=v; btn.onclick=()=>{ const fb=document.getElementById('fb'); if(v===ans){stopTimers();btn.classList.add('ok');playTone('ok');const badge=updateHud(true);fb.textContent=badge?`🧯 ${badge}`:'🧯';speakReaction(true);setTimeout(nextRound,650);}else{btn.classList.add('bad');playTone('bad');updateHud(false);fb.textContent='Incorrecto';speakReaction(false);} }; el.appendChild(btn); });
+      roundTimer = setInterval(()=>{ left--; const pill=document.getElementById('tPill'); if(pill) pill.textContent=`💣 ${Math.max(0,left)}s`; if(left<=0){stopTimers();playTone('bad');updateHud(false);document.getElementById('fb').textContent='Incorrecto';speakReaction(false);setTimeout(nextRound,850);} },1000);
     }
 
-    function renderBalance() {
-      const cfg = diffConfig();
-      const { a, b, ans, key } = nextPair(cfg.maxB);
-      const c = Math.floor(Math.random() * Math.max(2, ans - 1)) + 1;
-      const missing = ans - c;
-      speak(`${a} por ${b}`, 'ask', key);
-      renderChoiceRound('⚖️🧮', `${a} × ${b} = ${c} + ?`, makeChoices(missing, cfg.choices), missing);
-    }
+    function renderBalance() { const cfg = diffConfig(), { a, b, ans, key } = nextPair(cfg.maxB), c = Math.floor(Math.random()*Math.max(2,ans-1))+1, missing = ans-c; speak(`${a} por ${b}`, 'ask', key); renderChoiceRound('⚖️🧮', `${a} × ${b} = ${c} + ?`, makeChoices(missing, cfg.choices), missing); }
 
     function renderFractions() {
-      const cfg = diffConfig();
-      const denPool = diffSelect.value === 'easy' ? [2, 3, 4] : [2, 3, 4, 5, 6];
-      const den = denPool[Math.floor(Math.random() * denPool.length)];
-      const num = Math.floor(Math.random() * (den - 1)) + 1;
-      const ans = `${num}/${den}`;
-      const cakeTray = `
-        <div class="cake-tray" aria-label="Porciones de pastel">
-          ${Array.from({ length: den }, (_, i) =>
-            `<div class="cake-slot ${i < num ? 'filled' : ''}">${i < num ? '🍰' : ''}</div>`
-          ).join('')}
-        </div>
-      `;
+      const cfg = diffConfig(), denPool = diffSelect.value==='easy'?[2,3,4]:[2,3,4,5,6], den = denPool[Math.floor(Math.random()*denPool.length)], num = Math.floor(Math.random()*(den-1))+1, ans = `${num}/${den}`;
+      const cakeTray = `<div class="cake-tray">${Array.from({length:den},(_,i)=>`<div class="cake-slot ${i<num?'filled':''}">${i<num?'🍰':''}</div>`).join('')}</div>`;
       speak('¿Qué fracción es?', 'ask');
-      const set = new Set([ans]);
-      while (set.size < Math.min(cfg.choices, 4)) {
-        const d2 = denPool[Math.floor(Math.random() * denPool.length)];
-        const n2 = Math.floor(Math.random() * (d2 - 1)) + 1;
-        set.add(`${n2}/${d2}`);
-      }
-      renderChoiceRound('🍰➗', '', [...set].sort(() => Math.random() - 0.5), ans, 680, cakeTray);
+      const set = new Set([ans]); while(set.size<Math.min(cfg.choices,4)){ const d2=denPool[Math.floor(Math.random()*denPool.length)], n2=Math.floor(Math.random()*(d2-1))+1; set.add(`${n2}/${d2}`); }
+      renderChoiceRound('🍰➗', '', [...set].sort(()=>Math.random()-0.5), ans, 680, cakeTray);
     }
 
     function renderSequence() {
-      const cfg = diffConfig();
-      const step = pickA();
-      const start = Math.floor(Math.random() * 4) + 1;
-      const seq = [0, 1, 2, 3].map(i => (start + i) * step);
-      const holeIdx = Math.floor(Math.random() * 3) + 1;
-      const ans = seq[holeIdx];
+      const cfg = diffConfig(), step = pickA(), start = Math.floor(Math.random()*4)+1, seq = [0,1,2,3].map(i=>(start+i)*step), holeIdx = Math.floor(Math.random()*3)+1, ans = seq[holeIdx];
       speak('Completa la serie', 'ask');
-      stage.innerHTML = `
-        <div class="question-emojis">🧩🔢🧩</div>
-        <div class="seq-box">
-          ${seq.map((n, i) => `<div class="seq-chip ${i === holeIdx ? 'hole' : ''}">${i === holeIdx ? '?' : n}</div>`).join('')}
-        </div>
-        <div class="choices" id="choices"></div>
-        <div class="feedback" id="fb"></div>
-      `;
+      stage.innerHTML = `<div class="question-emojis">🧩🔢🧩</div><div class="seq-box">${seq.map((n,i)=>`<div class="seq-chip ${i===holeIdx?'hole':''}">${i===holeIdx?'?':n}</div>`).join('')}</div><div class="choices" id="choices"></div><div class="feedback" id="fb"></div>`;
       const el = document.getElementById('choices');
-      makeChoices(ans, cfg.choices).forEach(v => {
-        const btn = document.createElement('button');
-        btn.className = 'choice'; btn.textContent = v;
-        btn.onclick = () => {
-          const fb = document.getElementById('fb');
-          if (v === ans) {
-            btn.classList.add('ok'); playTone('ok'); const badge = updateHud(true);
-            fb.textContent = badge ? `🏆 ${badge}` : '✅';
-            speakReaction(true); setTimeout(nextRound, 680);
-          } else {
-            btn.classList.add('bad'); playTone('bad'); updateHud(false);
-            fb.textContent = 'Incorrecto'; speakReaction(false);
-          }
-        };
-        el.appendChild(btn);
-      });
+      makeChoices(ans, cfg.choices).forEach(v => { const btn = document.createElement('button'); btn.className='choice'; btn.textContent=v; btn.onclick=()=>{ const fb=document.getElementById('fb'); if(v===ans){btn.classList.add('ok');playTone('ok');const badge=updateHud(true);fb.textContent=badge?`🏆 ${badge}`:'✅';speakReaction(true);setTimeout(nextRound,680);}else{btn.classList.add('bad');playTone('bad');updateHud(false);fb.textContent='Incorrecto';speakReaction(false);} }; el.appendChild(btn); });
     }
 
     renderDeck();
